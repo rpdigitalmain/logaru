@@ -5,14 +5,14 @@ require_relative "lib/logaru/version"
 Gem::Specification.new do |spec|
     spec.name        = "logaru"
     spec.version     = Logaru::VERSION
-    spec.authors     = ["rpzerosixcode"]
+    spec.authors     = ["rpdigitalmain"]
 
     spec.summary     = "A Ruby library for clear, organized, and configurable log output."
 
     spec.description = "Ruby library focused on clear, organized, and configurable " \
                        "log output for applications."
 
-    spec.homepage    = "https://github.com/rpzerosixcode/logaru"
+    spec.homepage    = "https://github.com/rpdigitalmain/logaru"
     spec.license     = "MIT"
 
     spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
@@ -32,6 +32,7 @@ Gem::Specification.new do |spec|
     spec.metadata["source_code_uri"] = "#{spec.homepage}/tree/main"
     spec.metadata["documentation_uri"] = "#{spec.homepage}#readme"
     spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+    spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
     # RubyGems 4 removed `keywords=`; metadata keeps the keywords working on
     # RubyGems 3 (Ruby 3.3/3.4) and 4 (Ruby 4.0).
     spec.metadata["keywords"] = "ruby, logger, logging, logs"

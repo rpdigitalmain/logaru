@@ -22,5 +22,5 @@ First stable release. Requires Ruby >= 3.3 and has no runtime dependencies.
 - Error hierarchy under `Logaru::Error`: `InvalidFormatterError`, `InvalidLevelError`, `InvalidPatternError` and `InvalidOutputError`, all raised from `Logger.new`/`Formatter.new`.
 - Thread safety: writes, device resolution and `#close` are serialized by a mutex and the log file is opened only once, so one logger can be shared between threads.
 
-[Unreleased]: https://github.com/rpzerosixcode/logaru/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/rpzerosixcode/logaru/releases/tag/v1.0.0
+[Unreleased]: https://github.com/rpdigitalmain/logaru/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/rpdigitalmain/logaru/releases/tag/v1.0.0

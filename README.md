@@ -1,189 +1,159 @@
-# Logaru
+<p align="center">
+  <img
+    src="https://pub-2f7904268e01455e8aa89749922003b0.r2.dev/images/logaru-logo.webp"
+    alt="Logaru logo"
+    width="100%"
+  />
+</p>
 
-![Logaru](docs/assets/logaru-logo.png)
+<h1 align="center">Logaru</h1>
 
-[![Gem](https://img.shields.io/gem/v/logaru.svg)](https://rubygems.org/gems/logaru)
-[![CI](https://github.com/rpzerosixcode/logaru/actions/workflows/ci.yml/badge.svg)](https://github.com/rpzerosixcode/logaru/actions/workflows/ci.yml)
-[![Ruby](https://img.shields.io/badge/ruby-%3E%3D_3.3-ruby.svg)](https://www.ruby-lang.org)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Author](https://img.shields.io/badge/author-rpzerosixcode-blue.svg)](https://github.com/rpzerosixcode)
+<p align="center">A Ruby logging library for applications and scripts.</p>
 
-A Ruby library focused on clear, organized, and configurable log output.
+<p align="center">
+  <a href="https://rubygems.org/gems/logaru"><img src="https://img.shields.io/gem/v/logaru" alt="RubyGems version" /></a>
+  <img src="https://img.shields.io/badge/Ruby-3.3%2B-CC342D?logo=ruby" alt="Ruby 3.3 and newer" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license" /></a>
+  <a href="https://github.com/rpdigitalmain/logaru/actions/workflows/ci.yml"><img src="https://github.com/rpdigitalmain/logaru/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
 
-> 🇧🇷 **Made in Brazil.**
->
-> Logaru is a Brazilian Ruby gem, developed in Brazil.
+<p align="center"><strong>Made in Brazil.</strong></p>
+
+---
+
+## Overview
+
+Logaru filters messages by severity and writes them to standard output, a file, or a stream you supply. Each logger accepts its own formatting pattern. A logger can be shared between threads, and writes to its output are serialized. Logaru requires Ruby 3.3 or newer and has no runtime gem dependencies.
+
+## Contents
+
+- [Installation](#installation)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Documentation](#documentation)
+- [Development](#development)
+- [Releasing](#releasing)
+- [License](#license)
+
+---
 
 ## Installation
 
-Add Logaru to your Gemfile:
+Add Logaru to your application's `Gemfile` and run `bundle install`.
 
 ```ruby
 gem "logaru"
 ```
 
-Then run:
+For local scripts outside a Bundler project, install the gem directly.
 
-```bash
-bundle install
-```
-
-Or install it directly:
-
-```bash
+```sh
 gem install logaru
 ```
 
 ## Usage
 
+Create a logger and set the minimum severity you want to record. The default destination is standard output.
+
 ```ruby
 require "logaru"
 
-Logaru::VERSION # => "1.0.0"
-
-Logaru.root # => absolute path to the gem root
-```
-
-The logger supports `debug`, `info`, `warn`, `error`, `fatal`, and `unknown` messages. Levels can be configured with a `Logaru::Level` constant, a level name, or a symbol:
-
-```ruby
 logger = Logaru::Logger.new(level: :info)
-
-logger.debug("This message is ignored")
-
+logger.debug("Loading application settings") # Filtered out at :info.
 logger.info("Application started", progname: "web")
-
-logger.error("An unexpected error occurred")
+logger.error("Could not connect to the database", progname: "web")
 ```
 
-Pass `file:` to append messages to a file. Log files are opened on the first write, reused afterwards, and their parent directories are created automatically:
+Logaru supports `debug`, `info`, `warn`, `error`, `fatal`, and `unknown`. Use `logger.log(severity, message, progname: ...)` when the severity comes from a variable. `Logaru::VERSION` exposes the installed version, and `Logaru.root` returns the absolute path to the gem root.
+
+### Write to a file
+
+Pass a path to `file:` to append entries. Logaru creates missing parent directories the first time it opens the file. Use `logger.output` to inspect the configured destination or `logger.device` to access the underlying output, which opens the file if needed.
 
 ```ruby
+require "logaru"
+
 logger = Logaru::Logger.new(file: "log/application.log")
 
-logger.info("Application started")
-
-logger.output  # => "log/application.log"
-
-logger.device  # => the File object used for writing
-
-logger.close   # closes the file; it is reopened on the next write
-```
-
-A `Pathname` or any object responding to `#write` (such as `StringIO` or an already open `File`) is accepted as well. Writes are flushed by default (`sync: true`) so the file is always up to date, and the logger only closes files it opened itself — streams provided through `file:` remain the caller's responsibility.
-
-Rotating the log is left to your tooling: call `logger.close`, rename or replace the file, and the next entry reopens the path (see [Architecture](docs/ARCHITECTURE.md#log-file-lifecycle)).
-
-### Formatters
-
-Every logger builds its own `Logaru::Formatter`, so customizing the output never requires injecting one:
-
-```ruby
-logger = Logaru::Logger.new(level: :debug, file: "log/application.log") do |severity, datetime, progname, message|
-  "[#{datetime}] #{progname || "app"} #{Logaru::Level.name_for(severity).upcase}: #{message}\n"
+begin
+  logger.info("Application started")
+ensure
+  logger.close
 end
 ```
 
-The same pattern can be passed as an option, and a formatter instance can still be injected to share one configuration between loggers (`formatter:` and `pattern:` are mutually exclusive):
+Logaru reopens the path on the next write after `close`. To rotate logs externally, close the logger, rotate the file with your tooling, and resume logging. Streams you pass to `file:` remain your responsibility to close. [File lifecycle](docs/ARCHITECTURE.md#log-file-lifecycle)
+
+### Customize the format
+
+The default formatter includes the timestamp, optional program name, severity, and message. A block can customize that format for one logger.
 
 ```ruby
-pattern = proc { |severity, datetime, progname, message| "#{severity} #{message}\n" }
+require "logaru"
 
-Logaru::Logger.new(pattern: pattern)
+logger = Logaru::Logger.new(level: :info) do |severity, datetime, progname, message|
+  level = Logaru::Level.name_for(severity).upcase
+  "[#{datetime}] #{progname || "app"} #{level} #{message}\n"
+end
 
-formatter = Logaru::Formatter.new(pattern: pattern)
-
-Logaru::Logger.new(formatter: formatter)
-
-Logaru::Logger.new(formatter: formatter, pattern: pattern)
-
-# => Logaru::InvalidFormatterError: pass either formatter or pattern, not both
+logger.info("Job completed", progname: "worker")
 ```
 
-Formatters keep no global state, so each logger can use its own pattern. A pattern must be able to receive the four arguments (`severity`, `datetime`, `progname`, `message`); variadic patterns such as `|*arguments|` are accepted too:
+You can also pass a callable through `pattern:`. To share a formatter between loggers, create a `Logaru::Formatter` and pass it as `formatter:`. Each pattern must accept `severity`, `datetime`, `progname`, and `message` in that order. A variadic callable can accept all four. Use one formatting mechanism per logger.
 
-```ruby
-Logaru::Formatter.new { |message| "#{message}\n" }
+---
 
-# => Logaru::InvalidPatternError: pattern must accept 4 arguments
-```
+## Configuration
 
-### Thread safety
+| Option | Default | Accepted values and behavior |
+|---|---|---|
+| `level:` | `:debug` | A `Logaru::Level` constant, a level name, or a symbol. Entries below this level are filtered before formatting. |
+| `file:` | Standard output | A path as a string or `Pathname`, or a writable object such as `File` or `StringIO`. |
+| `sync:` | `true` | Use `false` to allow buffered writes for files that Logaru opens. |
+| `pattern:` | Built-in pattern | A callable that accepts the four entry arguments. You can supply the pattern as a block. |
+| `formatter:` | A formatter created for the logger | An object that responds to `format(severity, datetime, progname, message)`. |
 
-A logger can be shared between threads: writes are serialized, so entries are never interleaved and the log file is opened only once, even when several threads start together. Patterns run outside that lock, so they should not depend on mutable shared state — see [Concurrency](docs/ARCHITECTURE.md#concurrency).
+Invalid options raise subclasses of `Logaru::Error`. Check for `InvalidLevelError`, `InvalidOutputError`, `InvalidPatternError`, or `InvalidFormatterError` when validating application configuration.
 
-### Errors
+Logaru serializes writes to the same logger instance. Formatting runs outside the write lock, so any shared state used by a custom formatter needs its own synchronization. [Concurrency](docs/ARCHITECTURE.md#concurrency)
 
-Every error raised by Logaru inherits from `Logaru::Error`:
-
-* `Logaru::InvalidFormatterError` — the formatter does not respond to `#format`.
-* `Logaru::InvalidLevelError` — the configured severity is not supported.
-* `Logaru::InvalidPatternError` — the formatter pattern is not callable or cannot receive the log arguments.
-* `Logaru::InvalidOutputError` — the logger output is neither a path nor an object responding to `#write`.
-
-## Development
-
-```bash
-git clone https://github.com/rpzerosixcode/logaru.git
-
-cd logaru
-
-bundle install
-```
-
-Run the test suite:
-
-```bash
-bundle exec rspec
-```
-
-Run the linter (must be clean — CI fails on offenses):
-
-```bash
-bundle exec rubocop
-```
-
-Run both (default Rake task):
-
-```bash
-bundle exec rake
-```
-
-Sanity-check the gem build (also run in CI):
-
-```bash
-gem build logaru.gemspec --strict
-```
-
-## Releasing
-
-Release by pushing a tag that matches `Logaru::VERSION` (see `lib/logaru/version.rb`):
-
-```bash
-git tag v0.1.0
-
-git push origin v0.1.0
-```
-
-`.github/workflows/release.yml` then runs the same checks as CI (RSpec, RuboCop and a strict gem build on Ruby 3.3, 3.4 and 4.0), checks the tag against `Logaru::VERSION`, publishes the gem to RubyGems and opens a GitHub release with the gem attached. Publishing uses RubyGems trusted publishing (OIDC), so no API token is stored in the repository — configure a trusted publisher for `logaru` on RubyGems.org (workflow file `.github/workflows/release.yml`) before the first tag.
+---
 
 ## Documentation
 
-* [Architecture](docs/ARCHITECTURE.md) — components, entry lifecycle, output resolution and concurrency model.
-* [Features](docs/FEATURES.md) — what the library does today and what is still missing.
-* [Security](docs/SECURITY.md) — threat surface, known limitations and how to report a vulnerability.
+| Document | Covers |
+|---|---|
+| [Features](docs/FEATURES.md) | Severity filtering, output, formatting, and operational limits |
+| [Architecture](docs/ARCHITECTURE.md) | Components, file lifecycle, concurrency, and the CI matrix |
+| [Security](docs/SECURITY.md) | Untrusted input, sensitive log data, and private vulnerability reporting |
+| [Changelog](CHANGELOG.md) | Release history |
 
-The repository layout, the CI matrix and the Dependabot setup are documented in [Architecture](docs/ARCHITECTURE.md#repository-layout).
+---
 
-## Requirements
+## Development
 
-* Ruby >= 3.3.0 (see `logaru.gemspec`).
+From a local checkout, install the development dependencies with `bundle install`.
+
+| Task | Command |
+|---|---|
+| Run all tests | `bundle exec rspec` |
+| Run the linter | `bundle exec rubocop` |
+| Run the default Rake checks | `bundle exec rake` |
+| Build the gem with strict metadata checks | `gem build logaru.gemspec --strict` |
+
+CI runs the tests, lint, and a strict gem build on Ubuntu with Ruby 3.3, 3.4, and 4.0. [CI workflow](.github/workflows/ci.yml)
+
+## Releasing
+
+Update `Logaru::VERSION` and the changelog, commit the changes, and push a version tag that matches the gem version with a `v` prefix. Replace `<tag>` with that version tag.
+
+```text
+git tag <tag>
+git push origin <tag>
+```
+
+The release workflow runs the CI checks, verifies the tag, and publishes to RubyGems using Trusted Publishing. It then creates a GitHub release with the built gem attached. The RubyGems publisher must authorize the `rpdigitalmain/logaru` repository and the `.github/workflows/release.yml` workflow. [Release workflow](.github/workflows/release.yml)
 
 ## License
 
-Logaru is available under the MIT License — see [LICENSE](LICENSE).
-
-## Links
-
-* Homepage: https://github.com/rpzerosixcode/logaru
-* Changelog: https://github.com/rpzerosixcode/logaru/blob/main/CHANGELOG.md
+Logaru is released under the MIT License. [License and copyright notice](LICENSE)
