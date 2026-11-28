@@ -32,7 +32,7 @@ Synchronization is per logger and per process. Two processes appending to the sa
 
 ## Reporting a vulnerability
 
-* Report privately through GitHub: **Security → Advisories → Report a vulnerability** (<https://github.com/rpzerosixcode/logaru/security/advisories/new>).
+* Report privately through GitHub Security under **Advisories → Report a vulnerability**. [Report a vulnerability](https://github.com/rpdigitalmain/logaru/security/advisories/new)
 * Do not open a public issue for something exploitable.
 * Include the version or commit, Ruby version, operating system, reproduction steps, impact and, when possible, a suggested fix.
 * There is no bug bounty program. Gem releases require MFA (`rubygems_mfa_required`) and fixes are noted in the changelog.
