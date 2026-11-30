@@ -10,7 +10,7 @@
 #
 # Publishing uses RubyGems trusted publishing (OIDC), so no API token secret is
 # stored here: configure a trusted publisher for `logaru` on RubyGems.org
-# (repository rpdigitalmain/logaru, workflow file .github/workflows/release.yml)
+# (repository rupasoftware/logaru, workflow file .github/workflows/release.yml)
 # before pushing the first tag.
 
 name: Release
@@ -98,4 +98,4 @@ jobs:
         run: >
           gh release create "$GITHUB_REF_NAME" logaru-${GITHUB_REF_NAME#v}.gem
           --title "Logaru ${GITHUB_REF_NAME}"
-          --notes "See the [changelog](https://github.com/rpdigitalmain/logaru/blob/main/CHANGELOG.md) for details."
+          --notes "See the [changelog](https://github.com/rupasoftware/logaru/blob/main/CHANGELOG.md) for details."
