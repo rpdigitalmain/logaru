@@ -5,14 +5,14 @@ require_relative "lib/logaru/version"
 Gem::Specification.new do |spec|
     spec.name        = "logaru"
     spec.version     = Logaru::VERSION
-    spec.authors     = ["rpdigitalmain"]
+    spec.authors     = ["RUPA Software"]
 
     spec.summary     = "A Ruby library for clear, organized, and configurable log output."
 
     spec.description = "Ruby library focused on clear, organized, and configurable " \
                        "log output for applications."
 
-    spec.homepage    = "https://github.com/rpdigitalmain/logaru"
+    spec.homepage    = "https://github.com/rupasoftware/logaru"
     spec.license     = "MIT"
 
     spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")

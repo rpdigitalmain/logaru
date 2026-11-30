@@ -1,23 +1,27 @@
 <p align="center">
   <img
-    src="https://pub-2f7904268e01455e8aa89749922003b0.r2.dev/images/logaru-logo.webp"
-    alt="Logaru logo"
-    width="100%"
-  />
+      src="https://pub-2f7904268e01455e8aa89749922003b0.r2.dev/images/logaru-logo.webp"
+      alt="Logaru logo"
+      width="100%"
+    />
 </p>
 
 <h1 align="center">Logaru</h1>
 
-<p align="center">A Ruby logging library for applications and scripts.</p>
+<p align="center">
+  A Ruby logging library for applications and scripts.
+</p>
 
 <p align="center">
   <a href="https://rubygems.org/gems/logaru"><img src="https://img.shields.io/gem/v/logaru" alt="RubyGems version" /></a>
   <img src="https://img.shields.io/badge/Ruby-3.3%2B-CC342D?logo=ruby" alt="Ruby 3.3 and newer" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license" /></a>
-  <a href="https://github.com/rpdigitalmain/logaru/actions/workflows/ci.yml"><img src="https://github.com/rpdigitalmain/logaru/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/rupasoftware/logaru/actions/workflows/ci.yml"><img src="https://github.com/rupasoftware/logaru/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
-<p align="center"><strong>Made in Brazil.</strong></p>
+<p align="center">
+  <strong>Made in Brazil.</strong>
+</p>
 
 ---
 
@@ -50,6 +54,8 @@ For local scripts outside a Bundler project, install the gem directly.
 ```sh
 gem install logaru
 ```
+
+---
 
 ## Usage
 
@@ -143,6 +149,8 @@ From a local checkout, install the development dependencies with `bundle install
 
 CI runs the tests, lint, and a strict gem build on Ubuntu with Ruby 3.3, 3.4, and 4.0. [CI workflow](.github/workflows/ci.yml)
 
+---
+
 ## Releasing
 
 Update `Logaru::VERSION` and the changelog, commit the changes, and push a version tag that matches the gem version with a `v` prefix. Replace `<tag>` with that version tag.
@@ -152,8 +160,18 @@ git tag <tag>
 git push origin <tag>
 ```
 
-The release workflow runs the CI checks, verifies the tag, and publishes to RubyGems using Trusted Publishing. It then creates a GitHub release with the built gem attached. The RubyGems publisher must authorize the `rpdigitalmain/logaru` repository and the `.github/workflows/release.yml` workflow. [Release workflow](.github/workflows/release.yml)
+The release workflow runs the CI checks, verifies the tag, and publishes to RubyGems using Trusted Publishing. It then creates a GitHub release with the built gem attached. The RubyGems publisher must authorize the `rupasoftware/logaru` repository and the `.github/workflows/release.yml` workflow. [Release workflow](.github/workflows/release.yml)
+
+---
 
 ## License
 
 Logaru is released under the MIT License. [License and copyright notice](LICENSE)
+
+---
+
+<p align="center">
+  <strong>Logaru</strong>
+  <br />
+  <sub>Ruby logging library · Maintained by <a href="https://github.com/rupasoftware">RUPA Software</a></sub>
+</p>
